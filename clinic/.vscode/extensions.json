@@ -1,0 +1,140 @@
+<template>
+  <div class="container mt-5">
+    <h2 class="text-center mb-4">Digital Patient Check-in System</h2>
+
+    <!-- Registration Form -->
+    <div v-if="!store.isRegistered" class="card p-4 shadow">
+      <h4>Patient Registration</h4>
+
+      <input
+        v-model="name"
+        type="text"
+        class="form-control mb-3"
+        placeholder="Enter Name"
+      />
+
+      <input
+        v-model="nationalID"
+        type="text"
+        class="form-control mb-3"
+        placeholder="National ID"
+      />
+
+      <label>Select Symptoms:</label>
+
+      <div class="form-check" v-for="symptom in symptomOptions" :key="symptom">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          :value="symptom"
+          v-model="symptoms"
+        />
+        <label class="form-check-label">{{ symptom }}</label>
+      </div>
+
+      <button class="btn btn-primary mt-3" @click="submitCheckIn">
+        Check In
+      </button>
+    </div>
+
+    <!-- Queue Status -->
+    <div v-else class="alert alert-success">
+      <h4>Registration Successful!</h4>
+      <p>Your Queue Number: {{ currentQueue }}</p>
+
+      <button class="btn btn-danger" @click="cancelRegistration">
+        Cancel
+      </button>
+    </div>
+
+    <!-- Queue Table -->
+    <div class="mt-5">
+      <h4>Current Queue</h4>
+
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Queue</th>
+            <th>Name</th>
+            <th>National ID</th>
+            <th>Symptoms</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr v-for="patient in store.patients" :key="patient.queue">
+            <td>{{ patient.queue }}</td>
+            <td>{{ patient.name }}</td>
+            <td>{{ patient.nationalID }}</td>
+            <td>{{ patient.symptoms.join(', ') }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Dynamic Sidebar Menu -->
+    <div class="mt-4">
+      <h4>Menu</h4>
+      <ul>
+        <li v-for="item in menuItems" :key="item">
+          {{ item }}
+        </li>
+      </ul>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { usePatientStore } from './store/patientStore'
+
+const store = usePatientStore()
+
+// Reactive Variables
+const name = ref('')
+const nationalID = ref('')
+const symptoms = ref([])
+
+// Symptom Array
+const symptomOptions = [
+  'Fever',
+  'Cough',
+  'Headache',
+  'Fatigue'
+]
+
+// Menu Array
+const menuItems = [
+  'Check-in',
+  'My Profile',
+  'Help'
+]
+
+// Current Queue
+const currentQueue = computed(() => store.queueNumber - 1)
+
+// Functions
+function submitCheckIn() {
+  if (!nationalID.value || nationalID.value.length !== 16) {
+    alert('National ID must be 16 digits')
+    return
+  }
+
+  store.registerPatient({
+    name: name.value,
+    nationalID: nationalID.value,
+    symptoms: symptoms.value
+  })
+
+  alert('Success!')
+}
+
+function cancelRegistration() {
+  store.cancelRegistration()
+}
+
+// Lifecycle Hook
+onMounted(() => {
+  console.log('Clinic system initialized')
+})
+</script>
